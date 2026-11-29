@@ -682,10 +682,95 @@
     .sc.done .sc-num { color: rgba(100,220,130,.6) }
 
     .dhdr {
-      background: linear-gradient(180deg, rgba(115, 24, 40, .55) 0%, transparent 100%);
+      /* Cabeçalho em destaque: gradiente verde->dourado (pedido de 2026-11-29). */
+      background: linear-gradient(135deg, #0F3B24 0%, #1E6B40 55%, var(--gold) 130%);
       padding: 26px 0 18px;
-      border-bottom: 1px solid var(--bdr)
+      border-bottom: 2px solid var(--gold)
     }
+
+    /* ── Barra superior estilo Altares: nav + busca + conta ─────── */
+    .dsa-topbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0 16px;
+    }
+
+    .dsa-tb-navbtn {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, .22);
+      border: none;
+      color: var(--ice);
+      cursor: pointer;
+      font-size: 15px;
+      transition: var(--t)
+    }
+
+    .dsa-tb-navbtn:hover { background: rgba(0, 0, 0, .38) }
+
+    .dsa-tb-search {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 340px;
+      background: rgba(0, 0, 0, .22);
+      border-radius: 999px;
+      padding: 8px 14px;
+    }
+
+    .dsa-tb-search input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--ice);
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .dsa-tb-search input::placeholder { color: rgba(240, 237, 230, .55) }
+
+    .dsa-tb-account { position: relative; flex-shrink: 0 }
+
+    .dsa-tb-menu {
+      position: absolute;
+      right: 0;
+      top: 38px;
+      z-index: 50;
+      width: 210px;
+      background: var(--card);
+      border: 1px solid var(--bdr2);
+      border-radius: var(--rsm);
+      box-shadow: var(--shadow);
+      padding: 4px;
+      animation: fadeIn .15s ease
+    }
+
+    .dsa-tb-menu button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--ice);
+      font-size: 12.5px;
+      font-family: inherit;
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .dsa-tb-menu button:hover { background: var(--inp) }
+    .dsa-tb-menu .dsa-tb-email { color: var(--dim); font-size: 10.5px; padding: 6px 10px 2px; truncate: 1 }
 
     .stg {
       display: grid;
@@ -907,6 +992,44 @@
       justify-content: center;
       z-index: 9
     }
+
+    /* ── Rodapé de acesso (Recomeçar / Pontuação / Cadastro) ── */
+    .foot-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      gap: 6px;
+      padding: 7px 10px calc(9px + env(safe-area-inset-bottom));
+      /* Rodapé em destaque: gradiente verde->dourado (pedido de 2026-11-29). */
+      background: linear-gradient(0deg, #0F3B24 0%, #1E6B40 60%, var(--gold) 140%);
+      border-top: 2px solid var(--gold);
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, .4);
+      z-index: 20
+    }
+
+    .foot-nav-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      background: none;
+      border: none;
+      color: rgba(240, 237, 230, .75);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 5px 4px;
+      border-radius: 10px;
+      transition: var(--t)
+    }
+
+    .foot-nav-btn:hover { color: var(--ice) }
+    .foot-nav-btn .ico { font-size: 18px; line-height: 1 }
+    .foot-nav-btn.active { color: var(--gold) }
 
     .logo-wrap {
       text-align: center;
@@ -1371,18 +1494,30 @@
     @media(min-width:701px) {
       html, body {
         background: #050308;
+        /* Mesma ideia da moldura do Agilis (MobileFrame.jsx): a página
+           nunca rola — se o conteúdo for mais alto que a moldura, fica
+           cortado dentro dela (que já tem overflow-y no #app), nunca
+           empurra a página inteira (pedido de 2026-11-29). */
+        height: 100%;
+        overflow: hidden;
       }
       body {
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 28px 0;
+        padding: 20px 0;
+        box-sizing: border-box;
       }
       #device-frame {
         position: relative;
-        width: 412px;
-        height: 860px;
-        max-height: 92vh;
+        width: 430px;
+        max-width: calc(100vw - 40px);
+        height: 900px;
+        /* Mesmos números do Agilis (PHONE_WIDTH=430/PHONE_HEIGHT=900,
+           maxHeight = min(900, janela - 40)) — garante que a moldura
+           sempre caiba na janela, mesmo com barra de endereço/favoritos
+           reduzindo a altura visível (pedido de 2026-11-29). */
+        max-height: calc(100vh - 40px);
         border-radius: 48px;
         overflow: hidden;
         background: var(--bg);
@@ -1845,6 +1980,14 @@
       user: JSON.parse(localStorage.getItem('dsa_user') || 'null'),
       progress: [],
       rankData: [],
+      // Cabeçalho estilo Altares: busca de temas e menu de conta (pedido de 2026-11-29)
+      searchQuery: '',
+      showAccountMenu: false,
+      // Cadastro (pedido de 2026-11-29): tipo de conta ('visitante' ou
+      // 'servidor_altar') e, quando Servidor do Altar, os dados já
+      // encontrados no Zelus Domus (mesmo projeto Supabase) pelo e-mail.
+      regType: 'visitante',
+      regLookup: null,
       trilhas: [],
       trilha: null,   // trilha selecionada (com temas embutidos)
       stageIdx: 0,
@@ -1934,6 +2077,7 @@
           hideLoad();
         }
         if (scr === 'ranking') { showLoad(); S.rankData = await api('GET', '/api/ranking'); hideLoad(); }
+        if (scr === 'register') { S.regType = 'visitante'; S.regLookup = null; }
         if (scr === 'admin') { showLoad(); await admLoad(); hideLoad(); }
       } catch (e) {
         hideLoad();
@@ -2089,15 +2233,26 @@
 
     function rRegister() {
       const opts = ROLES.map(r => `<option value="${r.v}">${r.l}</option>`).join('');
-      return `<div class="screen" style="padding:20px 0 40px;background:radial-gradient(ellipse at top,rgba(115,24,40,.18) 0%,transparent 55%)">
-<div class="ctr-sm"><div class="logo-wrap" style="padding:24px 0 18px">
-<span class="logo-cross serif" style="font-size:36px">✝</span>
-<h1 class="serif gold" style="font-size:22px;margin-bottom:4px">Criar Cadastro</h1>
-<p class="dim" style="font-size:11px;letter-spacing:.1em;text-transform:uppercase">DSA — Desafio dos Servidores do Altar</p></div>
-<div class="card">
-<div id="rerr"></div>
-<p class="dim" style="font-size:12px;margin-bottom:15px">Campos com <span style="color:var(--gold)">*</span> são obrigatórios</p>
-<div class="fg"><label class="fl">Nome Completo <span class="req">*</span></label>
+      const isServidor = S.regType === 'servidor_altar';
+      const lk = S.regLookup;
+
+      // Visitante: preenche tudo na mão, igual sempre foi. Servidor do
+      // Altar: busca nome/cidade/paróquia já cadastrados no Zelus Domus
+      // pelo e-mail, em vez de digitar de novo (pedido de 2026-11-29).
+      const identBlock = isServidor
+        ? (lk
+          ? `<div class="form-ok" style="margin-bottom:12px">Encontramos seu cadastro no Zelus Domus ✓</div>
+<div class="fg"><label class="fl">Nome Completo</label><input class="fi" value="${lk.full_name}" disabled></div>
+<div class="row2">
+<div class="fg"><label class="fl">Cidade</label><input class="fi" value="${lk.city || '—'}" disabled></div>
+<div class="fg"><label class="fl">Paróquia / Comunidade</label><input class="fi" value="${lk.parish || '—'}" disabled></div>
+</div>
+<button class="btn-link" style="margin-bottom:10px" onclick="S.regLookup=null;render()">trocar e-mail</button>`
+          : `<div class="fg"><label class="fl">E-mail cadastrado no Zelus Domus <span class="req">*</span></label>
+<input class="fi" id="re" type="email" placeholder="seu@email.com" autocomplete="email"></div>
+<button class="btn btn-wine btn-full" id="lookup-btn" onclick="lookupServidor()" style="font-size:13px;padding:11px;margin-bottom:4px">🔍 Buscar meus dados</button>
+<div id="lkerr"></div>`)
+        : `<div class="fg"><label class="fl">Nome Completo <span class="req">*</span></label>
 <input class="fi" id="rn" type="text" placeholder="Seu nome completo" maxlength="80" autocomplete="name"></div>
 <div class="row2">
 <div class="fg"><label class="fl">E-mail <span class="req">*</span></label>
@@ -2114,7 +2269,16 @@
 <input class="fi" id="rpa" type="text" placeholder="Nome da paróquia" maxlength="100"></div>
 </div>
 <div class="fg"><label class="fl">Movimento / Grupo <span class="optional">(opcional)</span></label>
-<input class="fi" id="rm" type="text" placeholder="Ex: Grupo de Jovens, Schola Cantorum..." maxlength="100"></div>
+<input class="fi" id="rm" type="text" placeholder="Ex: Grupo de Jovens, Schola Cantorum..." maxlength="100"></div>`;
+
+      // Servidor do Altar, depois de encontrado no Zelus Domus, ainda
+      // escolhe a função que exerce no altar/igreja e define a senha —
+      // só nome/cidade/paróquia vêm prontos.
+      const roleAndPasswordBlock = (!isServidor || lk) ? `
+${isServidor ? `<div class="row2"><div class="fg"><label class="fl">Função na Igreja <span class="req">*</span></label>
+<select class="fi" id="rr" onchange="onRoleChange()"><option value="">Selecione...</option>${opts}</select></div><div></div></div>
+<div id="rcg" class="fg" style="display:none"><label class="fl">Descreva sua função <span class="req">*</span></label>
+<input class="fi" id="rrc" type="text" placeholder="Ex: Sacristão, Leitor do Ofício..." maxlength="80"></div>` : ''}
 <div class="dv"></div>
 <div class="row2">
 <div class="fg"><label class="fl">Senha <span class="req">*</span></label>
@@ -2124,30 +2288,74 @@
 <div class="pw-wrap"><input class="fi" id="rp2" type="password" placeholder="Repita a senha">
 <button class="pw-eye" onclick="togglePwd('rp2')">👁</button></div></div>
 </div>
-<button class="btn btn-gold btn-full" id="reg-btn" onclick="doRegister()" style="font-size:15px;padding:13px;margin-top:6px">Criar Meu Cadastro &nbsp;✝</button>
+<button class="btn btn-gold btn-full" id="reg-btn" onclick="doRegister()" style="font-size:15px;padding:13px;margin-top:6px">Criar Meu Cadastro &nbsp;✝</button>` : '';
+
+      return `<div class="screen" style="padding:20px 0 40px;background:radial-gradient(ellipse at top,rgba(115,24,40,.18) 0%,transparent 55%)">
+<div class="ctr-sm"><div class="logo-wrap" style="padding:24px 0 18px">
+<span class="logo-cross serif" style="font-size:36px">✝</span>
+<h1 class="serif gold" style="font-size:22px;margin-bottom:4px">Criar Cadastro</h1>
+<p class="dim" style="font-size:11px;letter-spacing:.1em;text-transform:uppercase">DSA — Desafio dos Servidores do Altar</p></div>
+<div class="row2" style="margin-bottom:16px">
+<button class="btn ${isServidor ? 'btn-ghost' : 'btn-wine'} btn-full" onclick="setRegType('visitante')" style="font-size:13px;padding:11px">👤 Visitante</button>
+<button class="btn ${isServidor ? 'btn-wine' : 'btn-ghost'} btn-full" onclick="setRegType('servidor_altar')" style="font-size:13px;padding:11px">✝ Servidor do Altar</button>
+</div>
+<p class="dim" style="font-size:11px;text-align:center;margin:-8px 0 14px;line-height:1.5">${isServidor
+        ? 'Para quem já tem cadastro no Zelus Domus — seus dados vêm de lá.'
+        : 'Para qualquer pessoa interessada em participar, sem cadastro prévio.'}</p>
+<div class="card">
+<div id="rerr"></div>
+${!isServidor ? `<p class="dim" style="font-size:12px;margin-bottom:15px">Campos com <span style="color:var(--gold)">*</span> são obrigatórios</p>` : ''}
+${identBlock}
+${roleAndPasswordBlock}
 </div>
 <div class="dv-text">já tem conta?</div>
 <button class="btn btn-ghost btn-full" onclick="go('login')" style="font-size:14px;padding:11px">← Voltar ao Login</button>
 </div></div>`;
     }
 
+    function setRegType(t) { S.regType = t; S.regLookup = null; render(); }
+
+    // Busca nome/cidade/paróquia no Zelus Domus (mesmo projeto Supabase,
+    // tabela servidor_profiles) pelo e-mail digitado — pedido de 2026-11-29.
+    async function lookupServidor() {
+      const err = document.getElementById('lkerr'); if (err) err.innerHTML = '';
+      const e = document.getElementById('re')?.value.trim();
+      if (!e) { showErr(err, 'Informe o e-mail cadastrado no Zelus Domus.'); return; }
+      const btn = document.getElementById('lookup-btn');
+      btn.disabled = true; btn.innerHTML = '<span class="spinner" style="width:14px;height:14px;border-width:2px"></span> Buscando...';
+      try {
+        const d = await api('POST', '/api/auth/lookup-servidor', { email: e });
+        S.regLookup = { ...d, email: e };
+        render();
+      } catch (ex) { showErr(err, ex.message); btn.disabled = false; btn.innerHTML = '🔍 Buscar meus dados'; }
+    }
+
     function onRoleChange() { const v = document.getElementById('rr')?.value, g = document.getElementById('rcg'); if (g) g.style.display = v === 'outro' ? 'block' : 'none'; }
 
     async function doRegister() {
       const err = document.getElementById('rerr'); err.innerHTML = '';
-      const n = document.getElementById('rn').value.trim(), e = document.getElementById('re').value.trim(),
-        r = document.getElementById('rr').value, rc = document.getElementById('rrc')?.value.trim(),
-        ci = document.getElementById('rci').value.trim(), pa = document.getElementById('rpa').value.trim(),
-        mv = document.getElementById('rm').value.trim(),
+      const isServidor = S.regType === 'servidor_altar';
+      const r = document.getElementById('rr').value, rc = document.getElementById('rrc')?.value.trim(),
         p = document.getElementById('rp').value, p2 = document.getElementById('rp2').value;
-      if (!n || !e || !r || !ci || !pa || !p || !p2) { showErr(err, 'Preencha todos os campos obrigatórios.'); return; }
+
+      const n = isServidor ? S.regLookup.full_name : document.getElementById('rn').value.trim();
+      const e = isServidor ? S.regLookup.email : document.getElementById('re').value.trim();
+      const ci = isServidor ? (S.regLookup.city || '') : document.getElementById('rci').value.trim();
+      const pa = isServidor ? (S.regLookup.parish || '') : document.getElementById('rpa').value.trim();
+      const mv = isServidor ? null : document.getElementById('rm').value.trim();
+
+      if (!n || !e || !r || !p || !p2) { showErr(err, 'Preencha todos os campos obrigatórios.'); return; }
+      if (!isServidor && (!ci || !pa)) { showErr(err, 'Preencha todos os campos obrigatórios.'); return; }
       if (r === 'outro' && !rc) { showErr(err, 'Descreva sua função na Igreja.'); return; }
       if (p.length < 6) { showErr(err, 'A senha precisa ter no mínimo 6 caracteres.'); return; }
       if (p !== p2) { showErr(err, 'As senhas não conferem.'); return; }
       const btn = document.getElementById('reg-btn');
       btn.disabled = true; btn.innerHTML = '<span class="spinner" style="width:16px;height:16px;border-width:2px"></span> Criando...';
       try {
-        const d = await api('POST', '/api/auth/register', { name: n, email: e, password: p, role: r, roleCustom: rc || null, city: ci, parish: pa, movement: mv || null });
+        const d = await api('POST', '/api/auth/register', {
+          name: n, email: e, password: p, role: r, roleCustom: rc || null, city: ci, parish: pa, movement: mv || null,
+          accountType: S.regType,
+        });
         setAuth(d.token, d.user); toast('Cadastro criado! Bem-vindo(a)! ✝', 'tok', 3000); await go('dashboard');
       } catch (ex) { showErr(err, ex.message); }
       finally { btn.disabled = false; btn.innerHTML = 'Criar Meu Cadastro &nbsp;✝'; }
@@ -2216,6 +2424,49 @@
     // ═══════════════════════════════════════════════════════════
     // TELAS DO JOGO — DASHBOARD
     // ═══════════════════════════════════════════════════════════
+    // ── Barra superior estilo Altares: nav + busca + conta ──────────
+    function topBar() {
+      const isSupport = S.user?.role === 'support';
+      return `<div class="ctr"><div class="dsa-topbar">
+  <div style="display:flex;gap:6px">
+    <button class="dsa-tb-navbtn" onclick="history.back()" aria-label="Voltar">‹</button>
+    <button class="dsa-tb-navbtn" onclick="history.forward()" aria-label="Avançar">›</button>
+  </div>
+  <div class="dsa-tb-search">
+    <span style="opacity:.7">🔎</span>
+    <input id="dsa-search-input" type="text" placeholder="Buscar tema ou trilha..." value="${(S.searchQuery || '').replace(/"/g, '&quot;')}" oninput="setSearchQuery(this.value)">
+  </div>
+  <div class="dsa-tb-account">
+    <button class="dsa-tb-navbtn" onclick="toggleAccountMenu(event)" aria-label="Conta">👤</button>
+    ${S.showAccountMenu ? `<div class="dsa-tb-menu" onclick="event.stopPropagation()">
+      ${S.user ? `<div class="dsa-tb-email">${S.user.email || ''}</div>
+      <button onclick="closeAccountMenu();go('ranking')">🏆 Minha Pontuação</button>
+      ${isSupport ? `<button onclick="closeAccountMenu();goAdmin()">⚙ Administração</button>` : ''}
+      <button onclick="closeAccountMenu();logout()">⎋ Sair</button>`
+        : `<button onclick="closeAccountMenu();goAdmin()">↪ Entrar</button>`}
+    </div>` : ''}
+  </div>
+</div></div>`;
+    }
+
+    function setSearchQuery(v) {
+      S.searchQuery = v; render();
+      const el = document.getElementById('dsa-search-input');
+      if (el) { el.focus(); const p = v.length; el.setSelectionRange(p, p); }
+    }
+
+    function toggleAccountMenu(e) {
+      e && e.stopPropagation();
+      S.showAccountMenu = !S.showAccountMenu;
+      render();
+      if (S.showAccountMenu) {
+        setTimeout(() => document.addEventListener('click', closeAccountMenuOnce, { once: true }), 0);
+      }
+    }
+
+    function closeAccountMenuOnce() { if (S.showAccountMenu) { S.showAccountMenu = false; render(); } }
+    function closeAccountMenu() { S.showAccountMenu = false; }
+
     function rDash() {
       const trilha = S.trilha;
       const temas = trilha?.temas || [];
@@ -2245,10 +2496,19 @@
       }
 
       const trilhaIdx = S.trilhas.findIndex(t => t._id === trilha?._id);
+      const q = (S.searchQuery || '').trim().toLowerCase();
+      const filtered = temas.map((t, i) => ({ t, i })).filter(({ t }) => !q || (t?.name || '').toLowerCase().includes(q));
       let rows = '';
-      for (let r = 0; r < 5; r++) { const s1 = r * 2, s2 = r * 2 + 1; rows += `<div class="sr">${tCard(s1, temas[s1], trilha, trilhaIdx)}${tCard(s2, temas[s2], trilha, trilhaIdx)}</div>`; }
+      if (q && filtered.length === 0) {
+        rows = `<p class="dim" style="font-size:13px;padding:20px 0;text-align:center">Nenhum tema encontrado para "${S.searchQuery}".</p>`;
+      } else {
+        for (let r = 0; r < Math.ceil(filtered.length / 2); r++) {
+          const a = filtered[r * 2], b = filtered[r * 2 + 1];
+          rows += `<div class="sr">${tCard(a?.i, a?.t, trilha, trilhaIdx)}${b ? tCard(b.i, b.t, trilha, trilhaIdx) : '<div style="flex:1;min-height:80px"></div>'}</div>`;
+        }
+      }
 
-      return `<div class="screen"><div class="dhdr"><div class="ctr">
+      return `<div class="screen"><div class="dhdr">${topBar()}<div class="ctr">
 <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
 <div style="min-width:0">
 <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
@@ -2261,7 +2521,6 @@ ${trilhaSelector}</div>
 <p style="font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em">Pontuação</p>
 <p class="gold serif" style="font-size:32px;font-weight:700;line-height:1">${ts}</p>
 <p class="dim" style="font-size:10px">pontos</p>
-<button onclick="go('ranking')" style="background:none;border:none;cursor:pointer;color:var(--gold);font-size:11px;padding:4px 0;opacity:.85;margin-top:2px">🏆 Ranking</button>
 </div></div>
 <div style="margin-top:14px">
 <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-bottom:4px">
@@ -2269,17 +2528,26 @@ ${trilhaSelector}</div>
 <span>${dc}/${nStages}</span></div>
 <div class="pt"><div class="pf" style="width:${pct}%"></div></div></div>
 </div></div>
-<div class="ctr" style="padding-bottom:40px">
+<div class="ctr" style="padding-bottom:calc(78px + env(safe-area-inset-bottom))">
 <div style="display:flex;align-items:center;justify-content:space-between;margin:18px 0 5px">
 <h2 class="serif" style="font-size:17px">Temas da Trilha</h2>
-<button class="btn btn-ghost btn-sm" onclick="resetProgress()" title="Reiniciar progresso">↺ Recomeçar</button>
 </div>
 <p class="dim" style="font-size:12px;margin-bottom:2px">Complete cada tema com &gt;${PASS_THR}% de acertos de 1ª tentativa para avançar</p>
 <div class="sg">${rows}</div>
 <div style="margin-top:24px;text-align:center">
   <button onclick="goAdmin()" class="btn-admin-desktop" style="background:none;border:none;cursor:pointer;color:var(--gold);font-size:13px;padding:6px 12px;opacity:.75">⚙ Admin</button>
 </div>
-</div></div>`;
+</div>${footNav('dashboard')}</div>`;
+    }
+
+    // Rodapé de acesso rápido (Recomeçar / Pontuação / Cadastro), fixo na
+    // base da tela — pedido de 2026-11-29.
+    function footNav(active) {
+      return `<div class="foot-nav">
+<button class="foot-nav-btn" onclick="resetProgress()"><span class="ico">↺</span>Recomeçar</button>
+<button class="foot-nav-btn ${active === 'ranking' ? 'active' : ''}" onclick="go('ranking')"><span class="ico">🏆</span>Pontuação</button>
+<button class="foot-nav-btn ${active === 'register' ? 'active' : ''}" onclick="go('register')"><span class="ico">📝</span>Cadastro</button>
+</div>`;
     }
 
     function resetProgress() {
@@ -2483,11 +2751,11 @@ ${!r.passed ? `<button class="btn btn-wine btn-full" style="font-size:15px;paddi
 <div><h1 class="serif" style="font-size:20px">🏆 Ranking Geral</h1>
 <p class="dim" style="font-size:11px;margin-top:2px">Maior pontuação · desempate pelo menor tempo</p></div>
 </div></div></div>
-<div class="ctr" style="padding-bottom:40px">
+<div class="ctr" style="padding-bottom:calc(78px + env(safe-area-inset-bottom))">
 ${d.length
   ? podium + `<p class="dim" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin:4px 0 10px">Todos os participantes</p><div class="rank-grid">${rows}</div>`
   : '<p class="dim" style="text-align:center;padding:44px 0">Ainda não há participantes no ranking.</p>'}
-</div></div>`;
+</div>${footNav('ranking')}</div>`;
     }
 
     // ═══════════════════════════════════════════════════════════
