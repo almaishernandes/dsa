@@ -684,16 +684,17 @@
     .dhdr {
       /* Cabeçalho em destaque: gradiente verde->dourado (pedido de 2026-11-29). */
       background: linear-gradient(135deg, #0F3B24 0%, #1E6B40 55%, var(--gold) 130%);
-      padding: 26px 0 18px;
+      padding: 14px 0 12px;
       border-bottom: 2px solid var(--gold)
     }
 
     /* ── Barra superior estilo Altares: nav + busca + conta ─────── */
+    /* Mesma altura compacta do rodapé (pedido de 2026-11-29). */
     .dsa-topbar {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 10px 0 16px;
+      gap: 8px;
+      padding: 0 0 8px;
     }
 
     .dsa-tb-navbtn {
@@ -701,14 +702,14 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 30px;
-      height: 30px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       background: rgba(0, 0, 0, .22);
       border: none;
       color: var(--ice);
       cursor: pointer;
-      font-size: 15px;
+      font-size: 13px;
       transition: var(--t)
     }
 
@@ -718,11 +719,11 @@
       flex: 1;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       max-width: 340px;
       background: rgba(0, 0, 0, .22);
       border-radius: 999px;
-      padding: 8px 14px;
+      padding: 5px 12px;
     }
 
     .dsa-tb-search input {
@@ -731,7 +732,7 @@
       border: none;
       outline: none;
       color: var(--ice);
-      font-size: 13px;
+      font-size: 11.5px;
       font-family: inherit;
     }
 
@@ -742,7 +743,7 @@
     .dsa-tb-menu {
       position: absolute;
       right: 0;
-      top: 38px;
+      top: 30px;
       z-index: 50;
       width: 210px;
       background: var(--card);
@@ -2675,7 +2676,7 @@ ${opts}${fb}`;
       const nextTema = S.trilha?.temas?.[r.idx + 1];
       const last = !nextTema;
       const barClr = r.passed ? 'linear-gradient(90deg,var(--ok),var(--okl))' : 'var(--err)';
-      return `<div class="screen"><div class="dhdr" style="padding-bottom:16px">${topBar()}</div><div class="ctr" style="padding-top:28px;padding-bottom:44px">
+      return `<div class="screen"><div class="dhdr" style="padding:8px 0">${topBar()}</div><div class="ctr" style="padding-top:28px;padding-bottom:44px">
 <div style="text-align:center;margin-bottom:12px"><span class="badge ${r.passed ? 'bo' : 'be'}" style="font-size:13px;padding:5px 18px">${r.passed ? '✓ APROVADO' : '✗ REPROVADO'}</span></div>
 <div style="font-size:56px;text-align:center;margin:12px 0">${r.passed ? '🏆' : '📜'}</div>
 <h1 class="serif gold" style="font-size:21px;text-align:center;margin-bottom:7px">${tema?.name || 'Etapa'}</h1>
@@ -2745,7 +2746,7 @@ ${!r.passed ? `<button class="btn btn-wine btn-full" style="font-size:15px;paddi
       }).join('');
 
       return `<div class="screen">
-<div class="dhdr" style="padding-bottom:16px">${topBar()}</div>
+<div class="dhdr" style="padding:8px 0">${topBar()}</div>
 <div style="background:linear-gradient(180deg,rgba(115,24,40,.5) 0%,transparent 100%);padding:22px 0 16px;border-bottom:1px solid var(--bdr)">
 <div class="ctr"><div style="display:flex;align-items:center;gap:11px">
 <button class="btn btn-ghost btn-sm" onclick="go('dashboard')">← Voltar</button>
