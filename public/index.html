@@ -1367,6 +1367,57 @@
       .stv { font-size: 20px }
     }
 
+    /* ── MOLDURA DE CELULAR (telas largas: desktop/tablet) ────── */
+    @media(min-width:701px) {
+      html, body {
+        background: #050308;
+      }
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 28px 0;
+      }
+      #device-frame {
+        position: relative;
+        width: 412px;
+        height: 860px;
+        max-height: 92vh;
+        border-radius: 48px;
+        overflow: hidden;
+        background: var(--bg);
+        box-shadow:
+          0 0 0 10px #17101d,
+          0 0 0 13px #3a2a48,
+          0 40px 90px rgba(0, 0, 0, .65);
+        transform: translateZ(0);
+      }
+      #device-frame::before {
+        content: '';
+        position: absolute;
+        top: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 120px;
+        height: 26px;
+        background: #14101a;
+        border-radius: 14px;
+        z-index: 5000;
+      }
+      #device-frame #app {
+        height: 100%;
+        min-height: 0;
+        overflow-y: auto;
+        scrollbar-width: none;
+      }
+      #device-frame #app::-webkit-scrollbar {
+        display: none;
+      }
+      #device-frame .screen {
+        min-height: 100%;
+      }
+    }
+
     /* ── MOBILE ≤ 400px (telas pequenas) ─────────────────────── */
     @media(max-width:400px) {
       .btn { padding: 9px 14px; font-size: 13px }
@@ -1580,14 +1631,16 @@
 </head>
 
 <body>
-  <div id="app"></div>
-  <div id="loading"
-    style="display:none;position:fixed;inset:0;background:rgba(11,8,16,.88);z-index:9998;align-items:center;justify-content:center;flex-direction:column;gap:14px">
-    <div class="spinner" style="width:34px;height:34px;border-width:3px"></div>
-    <p style="color:var(--gold);font-size:13px;letter-spacing:.04em">Carregando...</p>
-  </div>
-  <div id="toasts"
-    style="position:fixed;bottom:18px;left:0;right:0;z-index:9999;pointer-events:none;display:flex;flex-direction:column-reverse;align-items:center;gap:7px;padding:0 16px">
+  <div id="device-frame">
+    <div id="app"></div>
+    <div id="loading"
+      style="display:none;position:fixed;inset:0;background:rgba(11,8,16,.88);z-index:9998;align-items:center;justify-content:center;flex-direction:column;gap:14px">
+      <div class="spinner" style="width:34px;height:34px;border-width:3px"></div>
+      <p style="color:var(--gold);font-size:13px;letter-spacing:.04em">Carregando...</p>
+    </div>
+    <div id="toasts"
+      style="position:fixed;bottom:18px;left:0;right:0;z-index:9999;pointer-events:none;display:flex;flex-direction:column-reverse;align-items:center;gap:7px;padding:0 16px">
+    </div>
   </div>
 
   <!-- MODAL QUESTÃO -->
