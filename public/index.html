@@ -2675,7 +2675,7 @@ ${opts}${fb}`;
       const nextTema = S.trilha?.temas?.[r.idx + 1];
       const last = !nextTema;
       const barClr = r.passed ? 'linear-gradient(90deg,var(--ok),var(--okl))' : 'var(--err)';
-      return `<div class="screen"><div class="ctr" style="padding-top:28px;padding-bottom:44px">
+      return `<div class="screen"><div class="dhdr" style="padding-bottom:16px">${topBar()}</div><div class="ctr" style="padding-top:28px;padding-bottom:44px">
 <div style="text-align:center;margin-bottom:12px"><span class="badge ${r.passed ? 'bo' : 'be'}" style="font-size:13px;padding:5px 18px">${r.passed ? '✓ APROVADO' : '✗ REPROVADO'}</span></div>
 <div style="font-size:56px;text-align:center;margin:12px 0">${r.passed ? '🏆' : '📜'}</div>
 <h1 class="serif gold" style="font-size:21px;text-align:center;margin-bottom:7px">${tema?.name || 'Etapa'}</h1>
@@ -2745,6 +2745,7 @@ ${!r.passed ? `<button class="btn btn-wine btn-full" style="font-size:15px;paddi
       }).join('');
 
       return `<div class="screen">
+<div class="dhdr" style="padding-bottom:16px">${topBar()}</div>
 <div style="background:linear-gradient(180deg,rgba(115,24,40,.5) 0%,transparent 100%);padding:22px 0 16px;border-bottom:1px solid var(--bdr)">
 <div class="ctr"><div style="display:flex;align-items:center;gap:11px">
 <button class="btn btn-ghost btn-sm" onclick="go('dashboard')">← Voltar</button>
