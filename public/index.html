@@ -1813,12 +1813,10 @@
 
     // ═══════════════════════════════════════════════════════════
     // URL BASE DA API
-    // Em produção (Hostinger): aponta para o backend no Render.com
-    // Em dev local: string vazia = mesma origem (localhost:3000)
+    // Frontend e API ficam no mesmo domínio (mesmo projeto Vercel),
+    // então sempre é mesma origem.
     // ═══════════════════════════════════════════════════════════
-    const API_BASE = window.location.hostname === 'dsa.servidoresdoaltar.site'
-      ? 'https://dsa-api-5m8a.onrender.com'
-      : '';
+    const API_BASE = '';
 
     // ═══════════════════════════════════════════════════════════
     // API HELPER
