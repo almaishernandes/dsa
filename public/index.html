@@ -685,7 +685,11 @@
       /* Cabeçalho em destaque: gradiente verde->dourado (pedido de 2026-11-29). */
       background: linear-gradient(135deg, #0F3B24 0%, #1E6B40 55%, var(--gold) 130%);
       padding: 14px 0 12px;
-      border-bottom: 2px solid var(--gold)
+      border-bottom: 2px solid var(--gold);
+      /* Fixo ao rolar a tela, assim como o rodapé (pedido de 2026-11-29). */
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
 
     /* ── Barra superior estilo Altares: nav + busca + conta ─────── */
