@@ -29,6 +29,17 @@ const SECRET   = process.env.JWT_SECRET || 'dsa-fallback-' + crypto.randomBytes(
 
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 
+// Instância separada do cliente Supabase (mesma service_role key, mas sem
+// persistir sessão), usada só para verificar senhas via Supabase Auth
+// (login com conta do ZelusDomus). Precisa ser uma instância própria: se
+// reaproveitássemos o cliente `supabase` acima, chamar signInWithPassword
+// nele trocaria a sessão interna dele (de service_role para a sessão do
+// usuário logado), contaminando as outras requisições que rodem na mesma
+// instância "quente" da função serverless.
+const supabaseAuth = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {
+  auth: { persistSession: false, autoRefreshToken: false }
+});
+
 // ─── CORS ─────────────────────────────────────────────────────
 const allowedOrigins = process.env.FRONTEND_URL
   ? process.env.FRONTEND_URL.split(',').map(o => o.trim())
@@ -174,9 +185,49 @@ const mailer = {
 
 // ─── ROTAS: AUTH ──────────────────────────────────────────────
 
+// Busca o perfil de uma pessoa já cadastrada no Zelus Domus pelo e-mail —
+// primeiro em servidor_profiles, depois em coordenador_profiles. Usado no
+// cadastro "Servidor do Altar" e na sincronização automática de login
+// (pedido de 2026-11-29).
+async function findZelusProfile(email) {
+  const { data: sp, error: spErr } = await supabase
+    .from('servidor_profiles')
+    .select('full_name, numero_cadastro, paroquias(nome, cidade)')
+    .eq('email', email)
+    .maybeSingle();
+  if (spErr) throw spErr;
+  if (sp) return { full_name: sp.full_name, parish: sp.paroquias?.nome || '', city: sp.paroquias?.cidade || '', numeroCadastro: sp.numero_cadastro || null };
+
+  const { data: cp, error: cpErr } = await supabase
+    .from('coordenador_profiles')
+    .select('full_name, numero_cadastro, paroquias(nome, cidade)')
+    .eq('email', email)
+    .maybeSingle();
+  if (cpErr) throw cpErr;
+  if (cp) return { full_name: cp.full_name, parish: cp.paroquias?.nome || '', city: cp.paroquias?.cidade || '', numeroCadastro: cp.numero_cadastro || null };
+
+  return null;
+}
+
+// Cadastro "Servidor do Altar" (pedido de 2026-11-29): busca nome/cidade/
+// paróquia já cadastrados no Zelus Domus pelo e-mail, em vez da pessoa
+// digitar tudo de novo — o DSA roda no MESMO projeto Supabase do hub/
+// ZelusDomus (ver comentário no topo deste arquivo), então é uma consulta
+// direta a servidor_profiles/coordenador_profiles/paroquias, sem precisar
+// de outra credencial.
+app.post('/api/auth/lookup-servidor', async (req, res) => {
+  try {
+    const email = req.body?.email?.toLowerCase().trim();
+    if (!email) return res.status(400).json({ error: 'Informe o e-mail cadastrado no Zelus Domus.' });
+    const profile = await findZelusProfile(email);
+    if (!profile) return res.status(404).json({ error: 'Não encontramos esse e-mail cadastrado no Zelus Domus. Confira o e-mail ou cadastre-se como Visitante.' });
+    res.json(profile);
+  } catch (e) { console.error(e); res.status(500).json({ error: 'Erro interno.' }); }
+});
+
 app.post('/api/auth/register', async (req, res) => {
   try {
-    const { name, email, password, role, roleCustom, city, parish, movement } = req.body;
+    const { name, email, password, role, roleCustom, city, parish, movement, accountType } = req.body;
     if (!name?.trim() || !email?.trim() || !password || !role || !city?.trim() || !parish?.trim())
       return res.status(400).json({ error: 'Preencha todos os campos obrigatórios.' });
     if (password.length < 6)
@@ -189,6 +240,7 @@ app.post('/api/auth/register', async (req, res) => {
       id: newId(), name: name.trim(), email: email.toLowerCase().trim(), password_hash: hash,
       role, role_custom: roleCustom?.trim() || null, city: city.trim(),
       parish: parish.trim(), movement: movement?.trim() || null,
+      account_type: accountType === 'servidor_altar' ? 'servidor_altar' : 'visitante',
       reset_token: null, reset_expires: null, created_at: Date.now()
     };
     const { data: u, error } = await supabase.from('dsa_users').insert(row).select().single();
@@ -201,13 +253,45 @@ app.post('/api/auth/register', async (req, res) => {
   } catch (e) { console.error(e); res.status(500).json({ error: 'Erro interno.' }); }
 });
 
+// Login com senha própria do DSA (bcrypt) ou, para quem já tem conta no
+// Zelus Domus, com a mesma senha de lá — verificada ao vivo contra o
+// Supabase Auth (GoTrue) do projeto compartilhado, sem copiar/guardar
+// nenhuma senha (pedido de 2026-11-29).
 app.post('/api/auth/login', async (req, res) => {
   try {
     const { email, password } = req.body;
     if (!email || !password) return res.status(400).json({ error: 'E-mail e senha são obrigatórios.' });
-    const { data: u } = await supabase.from('dsa_users').select('*').eq('email', email.toLowerCase().trim()).maybeSingle();
-    if (!u || !await bcrypt.compare(password, u.password_hash))
-      return res.status(401).json({ error: 'E-mail ou senha incorretos.' });
+    const emailNorm = email.toLowerCase().trim();
+
+    let u;
+    const { data: existing } = await supabase.from('dsa_users').select('*').eq('email', emailNorm).maybeSingle();
+
+    if (existing && !existing.zelus_synced) {
+      if (!await bcrypt.compare(password, existing.password_hash))
+        return res.status(401).json({ error: 'E-mail ou senha incorretos.' });
+      u = existing;
+    } else {
+      const { error: authErr } = await supabaseAuth.auth.signInWithPassword({ email: emailNorm, password });
+      if (authErr) return res.status(401).json({ error: 'E-mail ou senha incorretos.' });
+
+      if (existing) {
+        u = existing;
+      } else {
+        const profile = await findZelusProfile(emailNorm);
+        const placeholderHash = await bcrypt.hash(crypto.randomBytes(24).toString('hex'), 10);
+        const row = {
+          id: newId(), name: profile?.full_name || emailNorm, email: emailNorm, password_hash: placeholderHash,
+          role: 'outro', role_custom: 'Servidor do Altar (Zelus Domus)',
+          city: profile?.city || null, parish: profile?.parish || null, movement: null,
+          account_type: 'servidor_altar', zelus_synced: true,
+          reset_token: null, reset_expires: null, created_at: Date.now()
+        };
+        const { data: created, error } = await supabase.from('dsa_users').insert(row).select().single();
+        if (error) throw error;
+        u = created;
+      }
+    }
+
     if (u.role !== 'support') await ensureProgress(u.id);
     res.json({ token: signToken(u.id, u.role), user: publicUser(u) });
   } catch (e) { console.error(e); res.status(500).json({ error: 'Erro interno.' }); }
