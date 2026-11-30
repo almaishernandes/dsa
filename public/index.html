@@ -2424,7 +2424,6 @@ ${roleAndPasswordBlock}
     // ═══════════════════════════════════════════════════════════
     // ── Barra superior estilo Altares: nav + busca + conta ──────────
     function topBar() {
-      const isSupport = S.user?.role === 'support';
       return `<div class="ctr"><div class="dsa-topbar">
   <div style="display:flex;gap:6px">
     <button class="dsa-tb-navbtn" onclick="history.back()" aria-label="Voltar">‹</button>
@@ -2438,8 +2437,6 @@ ${roleAndPasswordBlock}
     <button class="dsa-tb-navbtn" onclick="toggleAccountMenu(event)" aria-label="Conta">👤</button>
     ${S.showAccountMenu ? `<div class="dsa-tb-menu" onclick="event.stopPropagation()">
       ${S.user ? `<div class="dsa-tb-email">${S.user.email || ''}</div>
-      <button onclick="closeAccountMenu();go('ranking')">🏆 Minha Pontuação</button>
-      ${isSupport ? `<button onclick="closeAccountMenu();goAdmin()">⚙ Administração</button>` : ''}
       <button onclick="closeAccountMenu();logout()">⎋ Sair</button>`
         : `<button onclick="closeAccountMenu();goAdmin()">↪ Entrar</button>`}
     </div>` : ''}
