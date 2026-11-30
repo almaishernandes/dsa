@@ -338,7 +338,7 @@ app.post('/api/auth/reset-password', async (req, res) => {
 
 app.get('/api/trilhas', async (_, res) => {
   try {
-    const { data: trilhas } = await supabase.from('dsa_trilhas').select('*');
+    const { data: trilhas } = await supabase.from('dsa_trilhas').select('*').eq('visible', true);
     (trilhas || []).sort((a, b) => (a.code || 0) - (b.code || 0));
     const result = await Promise.all((trilhas || []).map(async trilha => {
       const temaIds = trilha.tema_ids || [];
@@ -452,7 +452,7 @@ app.get('/api/admin/trilhas', adminGuard, async (req, res) => {
       const byId = new Map((temas || []).map(t => [t.id, t]));
       const ordered = temaIds.map(id => byId.get(id)).filter(Boolean)
         .map(t => ({ ...temaOut(t), questionCount: countByTema[t.id] || 0 }));
-      return { _id: trilha.id, code: trilha.code, name: trilha.name, icon: trilha.icon, desc: trilha.desc, temas: ordered };
+      return { _id: trilha.id, code: trilha.code, name: trilha.name, icon: trilha.icon, desc: trilha.desc, visible: trilha.visible, temas: ordered };
     }));
     res.json(result);
   } catch (e) { console.error(e); res.status(500).json({ error: 'Erro ao listar trilhas.' }); }
@@ -508,6 +508,20 @@ app.put('/api/admin/trilhas/:id', adminGuard, async (req, res) => {
     if (!data?.length) return res.status(404).json({ error: 'Trilha não encontrada.' });
     res.json({ ok: true });
   } catch (e) { console.error(e); res.status(500).json({ error: 'Erro ao atualizar trilha.' }); }
+});
+
+// Liga/desliga a visibilidade de uma trilha para os usuários (pedido de
+// 2026-11-29) — o admin decide quais trilhas ficam disponíveis para
+// estudo/respostas, independente umas das outras.
+app.put('/api/admin/trilhas/:id/visible', adminGuard, async (req, res) => {
+  try {
+    const { visible } = req.body;
+    if (typeof visible !== 'boolean') return res.status(400).json({ error: 'Campo "visible" precisa ser true/false.' });
+    const { data, error } = await supabase.from('dsa_trilhas').update({ visible }).eq('id', req.params.id).select();
+    if (error) throw error;
+    if (!data?.length) return res.status(404).json({ error: 'Trilha não encontrada.' });
+    res.json({ ok: true, visible: data[0].visible });
+  } catch (e) { console.error(e); res.status(500).json({ error: 'Erro ao atualizar visibilidade.' }); }
 });
 
 // ─── ROTAS: ADMIN — TEMAS ─────────────────────────────────────
