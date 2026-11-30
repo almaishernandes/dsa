@@ -2054,7 +2054,15 @@
     // ═══════════════════════════════════════════════════════════
     // NAVEGAÇÃO
     // ═══════════════════════════════════════════════════════════
+    // Telas que exigem login — nunca entrar sem e-mail cadastrado
+    // (pedido de 2026-11-29).
+    const AUTH_REQUIRED_SCREENS = ['dashboard', 'ranking', 'trilhas', 'quiz', 'stageEnd'];
+
     async function go(scr) {
+      if (!S.token && AUTH_REQUIRED_SCREENS.includes(scr)) {
+        S.screen = 'login'; render(); window.scrollTo(0, 0);
+        return;
+      }
       stopTimer();
       try {
         if (scr === 'dashboard') {
@@ -2079,7 +2087,7 @@
       S.screen = scr; render(); window.scrollTo(0, 0);
     }
 
-    function logout() { clearAuth(); S.screen = 'dashboard'; init(); }
+    function logout() { clearAuth(); S.screen = 'login'; init(); }
 
     function isTrilhaComplete(trilha, progress) {
       const temas = trilha.temas || [];
@@ -4280,7 +4288,14 @@ ${html}
         S.screen = 'adminLogin'; render(); return;
       }
 
-      // Fluxo principal — sem login
+      // Nunca entrar sem e-mail cadastrado (pedido de 2026-11-29): exige
+      // login válido antes de mostrar o dashboard.
+      if (!S.token) { S.screen = 'login'; render(); return; }
+      try {
+        S.user = await api('GET', '/api/auth/me');
+      } catch { clearAuth(); S.screen = 'login'; render(); return; }
+
+      // Fluxo principal — usuário autenticado
       showLoad();
       try {
         const trilhas = await api('GET', '/api/trilhas');

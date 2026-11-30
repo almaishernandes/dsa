@@ -19,9 +19,8 @@ const SECRET   = process.env.JWT_SECRET || 'dsa-fallback-' + crypto.randomBytes(
     npm install && npm start
     → http://localhost:3000
 
-  Conta de suporte (admin):
-    E-mail : dsa.servidoresdoaltar@gmail.com
-    Senha  : DSAZelusDomus
+  Suporte (admin) é exclusivo de almaishernandes@gmail.com (pedido de
+  2026-11-29) — ver SUPPORT_EMAIL/adminGuard abaixo.
 
   Dados: Supabase (projeto compartilhado com o hub/ZelusDomus), tabelas
   dsa_users, dsa_trilhas, dsa_temas, dsa_questions, dsa_progress.
@@ -77,12 +76,19 @@ function authGuard(req, res, next) {
   }
 }
 
-function adminGuard(req, res, next) {
+// Suporte é exclusivo de almaishernandes@gmail.com (pedido de 2026-11-29):
+// mesmo que algum registro em dsa_users acabe com role 'support' por
+// engano, só esse e-mail consegue de fato acessar o painel.
+const SUPPORT_EMAIL = 'almaishernandes@gmail.com';
+
+async function adminGuard(req, res, next) {
   const h = req.headers.authorization;
   if (!h?.startsWith('Bearer ')) return res.status(401).json({ error: 'Não autenticado.' });
   try {
     const p = jwt.verify(h.slice(7), SECRET);
     if (p.role !== 'support') return res.status(403).json({ error: 'Acesso restrito ao perfil de suporte.' });
+    const { data: u } = await supabase.from('dsa_users').select('email').eq('id', p.id).maybeSingle();
+    if (u?.email !== SUPPORT_EMAIL) return res.status(403).json({ error: 'Acesso restrito ao perfil de suporte.' });
     req.uid = p.id;
     req.role = p.role;
     next();
