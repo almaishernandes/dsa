@@ -200,7 +200,7 @@ async function findZelusProfile(email) {
 
   const { data: cp, error: cpErr } = await supabase
     .from('coordenador_profiles')
-    .select('full_name, numero_cadastro, paroquias(nome, cidade)')
+    .select('full_name, numero_cadastro, paroquias!coordenador_profiles_paroquia_id_fkey(nome, cidade)')
     .eq('email', email)
     .maybeSingle();
   if (cpErr) throw cpErr;
