@@ -2449,7 +2449,6 @@ ${roleAndPasswordBlock}
       const temas = trilha?.temas || [];
       const nStages = temas.length || 10;
       const dc = doneCount(), pct = Math.round(dc / nStages * 100), ts = totalScore();
-      const hasMoreTrilhas = S.trilhas.length > 1;
 
       const trilhaIdx = S.trilhas.findIndex(t => t._id === trilha?._id);
       const q = (S.searchQuery || '').trim().toLowerCase();
@@ -2475,10 +2474,7 @@ ${roleAndPasswordBlock}
 <p class="gold serif" style="font-size:24px;font-weight:700;line-height:1">${ts}</p>
 </div></div>
 <div style="margin-top:8px">
-<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--dim);margin-bottom:4px">
-${hasMoreTrilhas
-    ? `<button onclick="go('trilhas')" style="background:none;border:none;cursor:pointer;color:var(--dim);font-size:12px;padding:0;display:flex;align-items:center;gap:4px">Trilha: <strong style="color:var(--ice)">${trilha?.name || '—'}</strong> <span class="gold">▾</span></button>`
-    : `<span>Trilha: <strong style="color:var(--ice)">${trilha?.name || '—'}</strong></span>`}
+<div style="display:flex;justify-content:flex-end;font-size:12px;color:var(--dim);margin-bottom:4px">
 <span>${dc}/${nStages}</span></div>
 <div class="pt"><div class="pf" style="width:${pct}%"></div></div></div>
 </div></div>
@@ -2497,10 +2493,9 @@ ${hasMoreTrilhas
     // Rodapé de acesso rápido (Recomeçar / Pontuação / Cadastro), fixo na
     // base da tela — pedido de 2026-11-29.
     function footNav(active) {
-      const hasMoreTrilhas = S.trilhas.length > 1;
       return `<div class="foot-nav">
 <button class="foot-nav-btn" onclick="resetProgress()"><span class="ico">↺</span>Recomeçar</button>
-${hasMoreTrilhas ? `<button class="foot-nav-btn ${active === 'trilhas' ? 'active' : ''}" onclick="go('trilhas')"><span class="ico">🗺</span>Trilhas</button>` : ''}
+<button class="foot-nav-btn ${active === 'trilhas' ? 'active' : ''}" onclick="go('trilhas')"><span class="ico">🗺</span>Trilhas</button>
 <button class="foot-nav-btn ${active === 'ranking' ? 'active' : ''}" onclick="go('ranking')"><span class="ico">🏆</span>Pontuação</button>
 <button class="foot-nav-btn ${active === 'register' ? 'active' : ''}" onclick="go('register')"><span class="ico">📝</span>Cadastro</button>
 </div>`;
