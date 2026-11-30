@@ -1977,9 +1977,6 @@
       user: JSON.parse(localStorage.getItem('dsa_user') || 'null'),
       progress: [],
       rankData: [],
-      // Cabeçalho estilo Altares: busca de temas e menu de conta (pedido de 2026-11-29)
-      searchQuery: '',
-      showAccountMenu: false,
       // Cadastro (pedido de 2026-11-29): tipo de conta ('visitante' ou
       // 'servidor_altar') e, quando Servidor do Altar, os dados já
       // encontrados no Zelus Domus (mesmo projeto Supabase) pelo e-mail.
@@ -2424,11 +2421,7 @@ ${roleAndPasswordBlock}
     // ═══════════════════════════════════════════════════════════
     // ── Barra superior estilo Altares: nav + busca + conta ──────────
     function topBar() {
-      return `<div class="ctr"><div class="dsa-topbar">
-  <div class="dsa-tb-search">
-    <span style="opacity:.7">🔎</span>
-    <input id="dsa-search-input" type="text" placeholder="Buscar tema ou trilha..." value="${(S.searchQuery || '').replace(/"/g, '&quot;')}" oninput="setSearchQuery(this.value)">
-  </div>
+      return `<div class="ctr"><div class="dsa-topbar" style="justify-content:flex-end">
   <div class="dsa-tb-account">
     ${S.user
       ? `<span class="dsa-tb-email-inline">${S.user.email || ''}</span><button class="dsa-tb-logout" onclick="logout()">Sair</button>`
@@ -2437,43 +2430,22 @@ ${roleAndPasswordBlock}
 </div></div>`;
     }
 
-    function setSearchQuery(v) {
-      S.searchQuery = v; render();
-      const el = document.getElementById('dsa-search-input');
-      if (el) { el.focus(); const p = v.length; el.setSelectionRange(p, p); }
-    }
-
 
     function rDash() {
       const trilha = S.trilha;
       const temas = trilha?.temas || [];
       const nStages = temas.length || 10;
-      const dc = doneCount(), pct = Math.round(dc / nStages * 100), ts = totalScore();
+      const dc = doneCount(), pct = Math.round(dc / nStages * 100);
 
       const trilhaIdx = S.trilhas.findIndex(t => t._id === trilha?._id);
-      const q = (S.searchQuery || '').trim().toLowerCase();
-      const filtered = temas.map((t, i) => ({ t, i })).filter(({ t }) => !q || (t?.name || '').toLowerCase().includes(q));
       let rows = '';
-      if (q && filtered.length === 0) {
-        rows = `<p class="dim" style="font-size:13px;padding:20px 0;text-align:center">Nenhum tema encontrado para "${S.searchQuery}".</p>`;
-      } else {
-        for (let r = 0; r < Math.ceil(filtered.length / 2); r++) {
-          const a = filtered[r * 2], b = filtered[r * 2 + 1];
-          rows += `<div class="sr">${tCard(a?.i, a?.t, trilha, trilhaIdx)}${b ? tCard(b.i, b.t, trilha, trilhaIdx) : '<div style="flex:1;min-height:80px"></div>'}</div>`;
-        }
+      for (let r = 0; r < Math.ceil(temas.length / 2); r++) {
+        const s1 = r * 2, s2 = r * 2 + 1;
+        rows += `<div class="sr">${tCard(s1, temas[s1], trilha, trilhaIdx)}${temas[s2] ? tCard(s2, temas[s2], trilha, trilhaIdx) : '<div style="flex:1;min-height:80px"></div>'}</div>`;
       }
 
       return `<div class="screen"><div class="dhdr">${topBar()}<div class="ctr">
-<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
-<div style="min-width:0;display:flex;align-items:center;gap:8px">
-  <span class="logo-cross serif" style="font-size:20px;display:inline">✝</span>
-  <span class="serif gold" style="font-size:16px;font-weight:700;letter-spacing:.04em">DSA</span>
-</div>
-<div style="text-align:right;flex-shrink:0">
-<p style="font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em">Pontuação</p>
-<p class="gold serif" style="font-size:24px;font-weight:700;line-height:1">${ts}</p>
-</div></div>
-<div style="margin-top:8px">
+<div style="margin-top:4px">
 <div style="display:flex;justify-content:flex-end;font-size:12px;color:var(--dim);margin-bottom:4px">
 <span>${dc}/${nStages}</span></div>
 <div class="pt"><div class="pf" style="width:${pct}%"></div></div></div>
