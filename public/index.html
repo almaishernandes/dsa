@@ -747,40 +747,39 @@
 
     .dsa-tb-search input::placeholder { color: rgba(240, 237, 230, .55) }
 
-    .dsa-tb-account { position: relative; flex-shrink: 0 }
-
-    .dsa-tb-menu {
-      position: absolute;
-      right: 0;
-      top: 30px;
-      z-index: 50;
-      width: 210px;
-      background: var(--card);
-      border: 1px solid var(--bdr2);
-      border-radius: var(--rsm);
-      box-shadow: var(--shadow);
-      padding: 4px;
-      animation: fadeIn .15s ease
-    }
-
-    .dsa-tb-menu button {
+    /* Conta inline no cabeçalho: só e-mail + Sair, igual ao Agilis (pedido de 2026-11-29) */
+    .dsa-tb-account {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       gap: 8px;
-      width: 100%;
-      background: none;
-      border: none;
-      color: var(--ice);
-      font-size: 12.5px;
-      font-family: inherit;
-      text-align: left;
-      padding: 9px 10px;
-      border-radius: 6px;
-      cursor: pointer;
+      max-width: 46vw;
     }
 
-    .dsa-tb-menu button:hover { background: var(--inp) }
-    .dsa-tb-menu .dsa-tb-email { color: var(--dim); font-size: 10.5px; padding: 6px 10px 2px; truncate: 1 }
+    .dsa-tb-email-inline {
+      color: var(--ice);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dsa-tb-logout {
+      flex-shrink: 0;
+      background: rgba(0, 0, 0, .25);
+      border: none;
+      color: var(--ice);
+      font-size: 11px;
+      font-weight: 700;
+      font-family: inherit;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: var(--t)
+    }
+
+    .dsa-tb-logout:hover { background: rgba(0, 0, 0, .4) }
 
     .stg {
       display: grid;
@@ -2426,21 +2425,14 @@ ${roleAndPasswordBlock}
     // ── Barra superior estilo Altares: nav + busca + conta ──────────
     function topBar() {
       return `<div class="ctr"><div class="dsa-topbar">
-  <div style="display:flex;gap:6px">
-    <button class="dsa-tb-navbtn" onclick="history.back()" aria-label="Voltar">‹</button>
-    <button class="dsa-tb-navbtn" onclick="history.forward()" aria-label="Avançar">›</button>
-  </div>
   <div class="dsa-tb-search">
     <span style="opacity:.7">🔎</span>
     <input id="dsa-search-input" type="text" placeholder="Buscar tema ou trilha..." value="${(S.searchQuery || '').replace(/"/g, '&quot;')}" oninput="setSearchQuery(this.value)">
   </div>
   <div class="dsa-tb-account">
-    <button class="dsa-tb-navbtn" onclick="toggleAccountMenu(event)" aria-label="Conta">👤</button>
-    ${S.showAccountMenu ? `<div class="dsa-tb-menu" onclick="event.stopPropagation()">
-      ${S.user ? `<div class="dsa-tb-email">${S.user.email || ''}</div>
-      <button onclick="closeAccountMenu();logout()">⎋ Sair</button>`
-        : `<button onclick="closeAccountMenu();goAdmin()">↪ Entrar</button>`}
-    </div>` : ''}
+    ${S.user
+      ? `<span class="dsa-tb-email-inline">${S.user.email || ''}</span><button class="dsa-tb-logout" onclick="logout()">Sair</button>`
+      : `<button class="dsa-tb-logout" onclick="goAdmin()">Entrar</button>`}
   </div>
 </div></div>`;
     }
@@ -2451,17 +2443,6 @@ ${roleAndPasswordBlock}
       if (el) { el.focus(); const p = v.length; el.setSelectionRange(p, p); }
     }
 
-    function toggleAccountMenu(e) {
-      e && e.stopPropagation();
-      S.showAccountMenu = !S.showAccountMenu;
-      render();
-      if (S.showAccountMenu) {
-        setTimeout(() => document.addEventListener('click', closeAccountMenuOnce, { once: true }), 0);
-      }
-    }
-
-    function closeAccountMenuOnce() { if (S.showAccountMenu) { S.showAccountMenu = false; render(); } }
-    function closeAccountMenu() { S.showAccountMenu = false; }
 
     function rDash() {
       const trilha = S.trilha;
@@ -2516,8 +2497,10 @@ ${hasMoreTrilhas
     // Rodapé de acesso rápido (Recomeçar / Pontuação / Cadastro), fixo na
     // base da tela — pedido de 2026-11-29.
     function footNav(active) {
+      const hasMoreTrilhas = S.trilhas.length > 1;
       return `<div class="foot-nav">
 <button class="foot-nav-btn" onclick="resetProgress()"><span class="ico">↺</span>Recomeçar</button>
+${hasMoreTrilhas ? `<button class="foot-nav-btn ${active === 'trilhas' ? 'active' : ''}" onclick="go('trilhas')"><span class="ico">🗺</span>Trilhas</button>` : ''}
 <button class="foot-nav-btn ${active === 'ranking' ? 'active' : ''}" onclick="go('ranking')"><span class="ico">🏆</span>Pontuação</button>
 <button class="foot-nav-btn ${active === 'register' ? 'active' : ''}" onclick="go('register')"><span class="ico">📝</span>Cadastro</button>
 </div>`;
@@ -2591,7 +2574,7 @@ ${hasMoreTrilhas
 </div></div></div>
 <div class="ctr" style="padding-top:16px;padding-bottom:calc(78px + env(safe-area-inset-bottom))">
 <div class="trilha-grid">${cards}</div>
-</div>${footNav('')}</div>`;
+</div>${footNav('trilhas')}</div>`;
     }
 
     // ═══════════════════════════════════════════════════════════
